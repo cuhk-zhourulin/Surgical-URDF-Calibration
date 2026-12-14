@@ -1,16 +1,16 @@
-<h1 align="center">手术器械 URDF 标定</h1>
+<h1 align="center"><img src="media/icons/mark.svg" width="37" align="absmiddle" alt=""> 手术器械 URDF 标定</h1>
 
 <p align="center">
   <strong>每条臂整段只用一个固定外参，逐帧动作由关节记录驱动。</strong>
 </p>
 
 <p align="center">
-  <a href="../README.md">English</a> &nbsp; · &nbsp;
-  <a href="#快速开始">快速开始</a> &nbsp; · &nbsp;
-  <a href="#支持的器械">器械一览</a> &nbsp; · &nbsp;
-  <a href="#标定自己的视频">标定自己的视频</a> &nbsp; · &nbsp;
-  <a href="METHOD.md">算法原理</a> &nbsp; · &nbsp;
-  <a href="NEW_URDF.md">新增器械</a>
+  <a href="../README.md"><img src="media/icons/language.svg" width="21" align="absmiddle" alt="">English</a> &nbsp; · &nbsp;
+  <a href="#快速开始"><img src="media/icons/start.svg" width="21" align="absmiddle" alt="">快速开始</a> &nbsp; · &nbsp;
+  <a href="#支持的器械"><img src="media/icons/models.svg" width="21" align="absmiddle" alt="">器械一览</a> &emsp;·&emsp;&nbsp;
+  <a href="#标定自己的视频"><img src="media/icons/video.svg" width="21" align="absmiddle" alt="">标定自己的视频</a> &nbsp;·&nbsp;
+  <a href="METHOD.md"><img src="media/icons/method.svg" width="21" align="absmiddle" alt="">算法原理</a> &nbsp;·&nbsp;
+  <a href="NEW_URDF.md"><img src="media/icons/add.svg" width="21" align="absmiddle" alt="">新增器械</a>
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ V5 用整段视频的器械轮廓和关节记录，拟合**一个从器械根坐
 
 </details>
 
-## 快速开始
+## <img src="media/icons/start.svg" width="30" align="absmiddle" alt="">快速开始
 
 **Python 3.10+** · **Linux 或 macOS** · **C++11** · **CPU 或 CUDA**
 
@@ -66,7 +66,7 @@ cat "$WORK/fit/metrics.json"
 
 **可选 GPU 加速。** 用与 CUDA 运行环境匹配的 CuPy，例如 CUDA 12 环境中安装 `cupy-cuda12x`，将 `--device cpu` 改为 `--device cuda`。最终评分及回放始终使用 CPU 全网格。大段视频的 Mask、距离场和投影占用内存与帧数成正比。
 
-## 支持的器械
+## <img src="media/icons/models.svg" width="30" align="absmiddle" alt="">支持的器械
 
 用 `--tool` 指定六位型号，用 `--arm` 指定真实物理臂。每种器械有两份 XML，只有臂号前缀不同，网格和运动链相同。请保留 `assets/urdf` 的相对目录结构。
 
@@ -80,7 +80,7 @@ cat "$WORK/fit/metrics.json"
 
 [接入新 URDF](NEW_URDF.md) · [坐标系、动作修正与求解原理](METHOD.md)
 
-## 标定自己的视频
+## <img src="media/icons/video.svg" width="30" align="absmiddle" alt="">标定自己的视频
 
 ### 输入数组
 
@@ -131,7 +131,7 @@ python3 scripts/overlay.py --calibration fit_420172/calibration.npz \
 
 用 `np.load("fit_420172/calibration.npz")["T"]` 读取外参。复现投影时请保留完整的标定文件。
 
-## 标定与回放
+## <img src="media/icons/method.svg" width="30" align="absmiddle" alt="">标定与回放
 
 ```text
 T_camera_link(t) = T_camera_root @ FK_root_link(q(t + lag))
@@ -147,7 +147,7 @@ T_camera_link(t) = T_camera_root @ FK_root_link(q(t + lag))
 
 > **如何解读 IoU**　拟合与评分使用同一批 Mask。验证三维精度时，应使用独立动作或已知的三维参考。单臂求解器只处理自身遮挡，镜头移动、外部遮挡和时间不同步都会影响结果。本项目用于研究，未经过临床验证。
 
-## 自测
+## <img src="media/icons/tests.svg" width="30" align="absmiddle" alt="">自测
 
 ```bash
 python3 -B tests/smoke.py
@@ -155,7 +155,7 @@ python3 -B tests/smoke.py
 
 测试覆盖五种型号和两条臂，使用带初值误差的合成数据，检查仅凭动作回放能否复现投影，并拒绝逐帧外参和不匹配的几何哈希。
 
-## 许可
+## <img src="media/icons/license.svg" width="30" align="absmiddle" alt="">许可
 
 原创代码使用 [Apache-2.0](../LICENSE)，dVRK 资产保留 [MIT 许可](../assets/urdf/dvrk_model_upstream/LICENSE)。
 

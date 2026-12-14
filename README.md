@@ -1,15 +1,15 @@
-<h1 align="center">Surgical URDF Calibration</h1>
+<h1 align="center"><img src="docs/media/icons/mark.svg" width="37" align="absmiddle" alt=""> Surgical URDF Calibration</h1>
 
 <p align="center">
   <strong>One fixed transform per arm. Joint measurements drive every frame.</strong>
 </p>
 
 <p align="center">
-  <a href="docs/README.zh-CN.md">中文</a> &nbsp; · &nbsp;
-  <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
-  <a href="#supported-instruments">Instruments</a> &nbsp; · &nbsp;
-  <a href="#calibrate-your-own-clip">Your own video</a> &nbsp; · &nbsp;
-  <a href="#how-the-fit-works">Method</a>
+  <a href="docs/README.zh-CN.md"><img src="docs/media/icons/language.svg" width="21" align="absmiddle" alt="">中文</a> &nbsp; · &nbsp;
+  <a href="#quick-start"><img src="docs/media/icons/start.svg" width="21" align="absmiddle" alt="">Quick start</a> &nbsp; · &nbsp;
+  <a href="#supported-instruments"><img src="docs/media/icons/models.svg" width="21" align="absmiddle" alt="">Instruments</a> &nbsp; · &nbsp;
+  <a href="#calibrate-your-own-clip"><img src="docs/media/icons/video.svg" width="21" align="absmiddle" alt="">Your own video</a> &nbsp; · &nbsp;
+  <a href="#how-the-fit-works"><img src="docs/media/icons/method.svg" width="21" align="absmiddle" alt="">Method</a>
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@ The center panel shows the depth-tested meshes. The right panel blends the same 
 
 </details>
 
-## Quick start
+## <img src="docs/media/icons/start.svg" width="30" align="absmiddle" alt="">Quick start
 
 **Python 3.10+** · **Linux or macOS** · **C++11** · **CPU or CUDA**
 
@@ -66,7 +66,7 @@ python v5.py replay --calibration "$work/fit/calibration.npz" \
 
 **Optional GPU support.** To accelerate fitting, install CuPy for your CUDA environment and pass `--device cuda`. The final full-mesh scoring and replay both use the CPU renderer.
 
-## Supported instruments
+## <img src="docs/media/icons/models.svg" width="30" align="absmiddle" alt="">Supported instruments
 
 Select the instrument with `--tool` and the physical arm with `--arm`. Each model has two URDF exports that differ only in their arm names.
 
@@ -80,7 +80,7 @@ Select the instrument with `--tool` and the physical arm with `--arm`. Each mode
 
 [Add an instrument](#adding-a-tool) · [Check the geometry and joint conventions (中文)](docs/NEW_URDF.md)
 
-## Calibrate your own clip
+## <img src="docs/media/icons/video.svg" width="30" align="absmiddle" alt="">Calibrate your own clip
 
 Use one physical arm and one fixed camera per run. Align the camera and controller timestamps before fitting. Preserve frame order and include empty mask frames. Undistort the images in advance or supply distortion coefficients. Apply the same crop and resize to the camera intrinsics and masks.
 
@@ -131,7 +131,7 @@ The optional overlay blends the projected silhouette at 50% opacity. Use a synch
 
 Read the extrinsic with `np.load("fit/calibration.npz")["T"]`. Keep the full archive to reproduce the projection.
 
-## How the fit works
+## <img src="docs/media/icons/method.svg" width="30" align="absmiddle" alt="">How the fit works
 
 ```text
 T_camera_link(t) = T_camera_root @ FK_root_link(q(t + lag))
@@ -145,13 +145,13 @@ To fit **only the six pose parameters**, add `--lock-K --lock-action --lock-shap
 
 > **Interpretation.** The reported IoU uses the same masks as the fit. Validate 3D accuracy with independent motions or a measured reference. The single-arm solver models self-occlusion only. Camera motion, external occlusion or poor synchronization can degrade the result. This research software has no clinical validation.
 
-## Adding a tool
+## <img src="docs/media/icons/add.svg" width="30" align="absmiddle" alt="">Adding a tool
 
 Place `Si_<six-digit ID>_<arm>.urdf` in a `generated` directory and keep its referenced meshes within the parent directory. Use `--urdf-dir /path/to/generated` for `check`, `synthetic`, `calibrate` and `replay`. External IDs do not need a catalog entry. Prefer triangulated OBJ meshes. Other formats may need `trimesh`.
 
 The solver expects the same seven input joints and the five visible links used in the examples. Different wrist pivots, jaw drives or link conventions may require changes to both kinematics and optimizer derivatives. See the [geometry checklist in Chinese](docs/NEW_URDF.md). V5 does not train a learned initializer or a segmentation network.
 
-## Tests
+## <img src="docs/media/icons/tests.svg" width="30" align="absmiddle" alt="">Tests
 
 ```bash
 python -B tests/smoke.py
@@ -159,7 +159,7 @@ python -B tests/smoke.py
 
 This covers all five models on both arms. Each six-frame synthetic test starts from a perturbed pose, checks replay from actions alone, expects IoU above 0.95 and rejects a time-varying transform or incorrect geometry fingerprint. These are self-consistency checks. The source recordings, controller logs and fitted calibration files are excluded.
 
-## License
+## <img src="docs/media/icons/license.svg" width="30" align="absmiddle" alt="">License
 
 Original code is licensed under [Apache-2.0](LICENSE). The bundled dVRK models retain their [MIT license](assets/urdf/dvrk_model_upstream/LICENSE). See [NOTICE](NOTICE).
 

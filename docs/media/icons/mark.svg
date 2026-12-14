@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+<title>Surgical URDF Calibration</title>
+<g stroke-linejoin="round" stroke-linecap="round" fill="none">
+<path d="M9 27V10H26M54 10H71V27M71 53V70H54M26 70H9V53" stroke="#008da3" stroke-width="5"/>
+<g transform="rotate(-33 40 40)">
+<path d="M9 34H31Q42 34 42 40Q42 46 31 46H9Z" stroke="#087f97" stroke-width="2" fill="#087f97"/>
+<path d="M40 39L58 28L67 27M40 41L58 52L67 53" stroke="#e8a022" stroke-width="6"/>
+<circle cx="38" cy="40" r="7" stroke="#087f97" stroke-width="4" fill="white"/>
+<circle cx="38" cy="40" r="2.6" fill="#087f97"/>
+</g></g></svg>
