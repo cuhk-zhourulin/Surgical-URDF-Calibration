@@ -1,0 +1,9 @@
+Surgical URDF Calibration
+Copyright 2026 Surgical URDF Calibration contributors
+
+The original project code is distributed under the Apache License, Version 2.0.
+
+The bundled dVRK model assets and their generated arm-specific URDF descriptions
+under assets/urdf/ retain the upstream MIT license.
+Copyright (c) 2024 da Vinci Research Kit
+See assets/urdf/dvrk_model_upstream/LICENSE for the complete license text.
