@@ -1,14 +1,43 @@
-# Surgical URDF Calibration
+<h1 align="center">Surgical URDF Calibration</h1>
 
-[中文说明](docs/README.zh-CN.md) · [Algorithm in Chinese](docs/METHOD.md) · [Adding a tool](#adding-a-tool)
+<p align="center">
+  <strong>One fixed transform per arm. Joint measurements drive every frame.</strong>
+</p>
 
-Fit **one camera-to-robot alignment for an entire video** using a surgical instrument's URDF, its measured joint trajectory and its observed silhouettes. V5 estimates a fixed 4×4 transform from the robot root to the camera. After calibration, joint measurements alone drive the tool motion.
+<p align="center">
+  <a href="docs/README.zh-CN.md">中文</a> &nbsp; · &nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
+  <a href="#supported-instruments">Instruments</a> &nbsp; · &nbsp;
+  <a href="#calibrate-your-own-clip">Your own video</a> &nbsp; · &nbsp;
+  <a href="#how-the-fit-works">Method</a>
+</p>
 
-This research implementation includes a CPU solver, an optional CUDA backend, a synthetic example generator and a video overlay script. No training or model weights are required. You supply the masks and an approximate initial camera pose.
+<p align="center">
+  <img src="docs/media/smarts-overlay.gif" width="100%" alt="SMARTS suturing on a training pad, synchronized gold and cyan URDF projections, and the 50% calibrated overlay">
+</p>
+
+<p align="center">
+  <sub>SMARTS · Two Large Needle Drivers (420006) · 44 synchronized frames · 4.4 s</sub>
+</p>
+
+V5 fits a **single 4×4 root-to-camera transform** to a clip of instrument masks and joint readings. Supply the camera intrinsics and an approximate pose. Once calibrated, replay the instrument from its joint readings alone. No training or model weights are required.
+
+<details>
+<summary><strong>How to read the overlay</strong></summary>
+
+Both arms are shown at the same video time. Each arm has its own fixed transform and uses the same camera intrinsics. Gold marks PSM1 and cyan marks PSM2. Watch the jaw tips as they close around the suture.
+
+The center panel shows the depth-tested meshes. The right panel blends the same render over the video at 50% opacity. The demonstration combines two single-arm fits. The included `scripts/overlay.py` produces a single-arm silhouette overlay.
+
+</details>
 
 ## Quick start
 
-Use Linux or macOS with Python 3.10+ and a C++11 compiler available as `c++`. The CPU rasterizer builds in a temporary directory. Run the commands below in the same terminal. Each output path must be new.
+**Python 3.10+** · **Linux or macOS** · **C++11** · **CPU or CUDA**
+
+### 1. Install
+
+Make sure `c++` is on your path. The CPU rasterizer builds in a temporary directory.
 
 ```bash
 git clone https://github.com/cuhk-zhourulin/Surgical-URDF-Calibration.git
@@ -19,7 +48,9 @@ python -m pip install -r requirements.txt
 python v5.py check
 ```
 
-Generate 24 synthetic frames, perturb the initial pose, fit a single transform and replay the actions. The ground truth is written separately and never passed to the optimizer.
+### 2. Fit and replay a synthetic clip
+
+Run these commands in the same terminal. The generator writes 24 frames and a perturbed initial pose. The optimizer never reads the separate ground-truth file.
 
 ```bash
 work="$(mktemp -d)"
@@ -31,23 +62,29 @@ python v5.py replay --calibration "$work/fit/calibration.npz" \
   --actions "$work/demo.npz" --out "$work/projection.npy"
 ```
 
-`replay` reads only the `raw` array from the input archive. For a separate action sequence, pass an `N×7` NPY file instead. To accelerate fitting, install CuPy for your CUDA environment and pass `--device cuda`. The final full-mesh scoring and replay both use the CPU renderer.
+`replay` reads only the `raw` array from the input archive. For a separate action sequence, pass an `N×7` NPY file instead.
+
+**Optional GPU support.** To accelerate fitting, install CuPy for your CUDA environment and pass `--device cuda`. The final full-mesh scoring and replay both use the CPU renderer.
 
 ## Supported instruments
 
-Each instrument has one model with two arm-specific XML exports. Select the physical arm using `--arm PSM1` or `--arm PSM2`. The file pairs differ only in their arm names.
+Select the instrument with `--tool` and the physical arm with `--arm`. Each model has two URDF exports that differ only in their arm names.
 
-| Tool ID | Instrument | URDF |
-|---|---|---|
-| 420006 | Large Needle Driver | [PSM1](assets/urdf/generated/Si_420006_PSM1.urdf) · [PSM2](assets/urdf/generated/Si_420006_PSM2.urdf) |
-| 420049 | Cadière Forceps | [PSM1](assets/urdf/generated/Si_420049_PSM1.urdf) · [PSM2](assets/urdf/generated/Si_420049_PSM2.urdf) |
-| 420093 | ProGrasp Forceps | [PSM1](assets/urdf/generated/Si_420093_PSM1.urdf) · [PSM2](assets/urdf/generated/Si_420093_PSM2.urdf) |
-| 420172 | Maryland Bipolar Forceps | [PSM1](assets/urdf/generated/Si_420172_PSM1.urdf) · [PSM2](assets/urdf/generated/Si_420172_PSM2.urdf) |
-| 420327 | Medium-Large Clip Applier | [PSM1](assets/urdf/generated/Si_420327_PSM1.urdf) · [PSM2](assets/urdf/generated/Si_420327_PSM2.urdf) |
+| Mesh preview | ID | Instrument | URDF files |
+|:---:|:---|:---|:---|
+| <img src="docs/media/420006.png" width="165" alt="Large Needle Driver"> | `420006` | **Large Needle Driver** | [PSM1](assets/urdf/generated/Si_420006_PSM1.urdf) · [PSM2](assets/urdf/generated/Si_420006_PSM2.urdf) |
+| <img src="docs/media/420049.png" width="165" alt="Cadière Forceps"> | `420049` | **Cadière Forceps** | [PSM1](assets/urdf/generated/Si_420049_PSM1.urdf) · [PSM2](assets/urdf/generated/Si_420049_PSM2.urdf) |
+| <img src="docs/media/420093.png" width="165" alt="ProGrasp Forceps"> | `420093` | **ProGrasp Forceps** | [PSM1](assets/urdf/generated/Si_420093_PSM1.urdf) · [PSM2](assets/urdf/generated/Si_420093_PSM2.urdf) |
+| <img src="docs/media/420172.png" width="165" alt="Maryland Bipolar Forceps"> | `420172` | **Maryland Bipolar Forceps** | [PSM1](assets/urdf/generated/Si_420172_PSM1.urdf) · [PSM2](assets/urdf/generated/Si_420172_PSM2.urdf) |
+| <img src="docs/media/420327.png" width="165" alt="Medium-Large Clip Applier"> | `420327` | **Medium-Large Clip Applier** | [PSM1](assets/urdf/generated/Si_420327_PSM1.urdf) · [PSM2](assets/urdf/generated/Si_420327_PSM2.urdf) |
+
+[Add an instrument](#adding-a-tool) · [Check the geometry and joint conventions (中文)](docs/NEW_URDF.md)
 
 ## Calibrate your own clip
 
 Use one physical arm and one fixed camera per run. Align the camera and controller timestamps before fitting. Preserve frame order and include empty mask frames. Undistort the images in advance or supply distortion coefficients. Apply the same crop and resize to the camera intrinsics and masks.
+
+### Input arrays
 
 | NPZ key | Shape | Meaning |
 |---|---|---|
@@ -58,6 +95,10 @@ Use one physical arm and one fixed camera per run. Align the camera and controll
 | `d` | 5, optional | OpenCV distortion coefficients k1, k2, p1, p2, k3. Default zero. |
 | `aperture` | 360 × 640, optional | Fixed binary field of view. Default full frame. |
 | `params` | 8, optional | Lag in frames, roll and two wrist biases in radians, opening bias in radians, opening gain, insertion bias in millimeters, base pitch bias in radians. Default `[0,0,0,0,0,1,0,0]`. |
+
+### Prepare the input and run the solver
+
+Choose new output paths for each run.
 
 ```python
 import numpy as np
@@ -80,19 +121,29 @@ python scripts/overlay.py --calibration fit/calibration.npz --actions actions.np
 
 The optional overlay blends the projected silhouette at 50% opacity. Use a synchronized 16:9 video with the same field of view and frame count. Output is silent.
 
-The `fit` directory contains three files.
+### Outputs
 
-- `calibration.npz` holds a single `T`, camera parameters, fixed action corrections, shape coefficients, tool and arm metadata and a geometry fingerprint. Read the transform with `np.load("fit/calibration.npz")["T"]`.
-- `metrics.json` records whole-clip mean IoU, minimum IoU, frame counts and solver diagnostics.
-- `frames.csv` records intersection, union and IoU per frame.
+| File | Contents |
+|---|---|
+| `calibration.npz` | Fixed transform `T`, camera parameters, action and shape corrections, tool and arm metadata, and geometry fingerprint |
+| `metrics.json` | Whole-clip mean IoU, minimum IoU, frame counts and solver diagnostics |
+| `frames.csv` | Intersection, union and IoU for each frame |
+
+Read the extrinsic with `np.load("fit/calibration.npz")["T"]`. Keep the full archive to reproduce the projection.
 
 ## How the fit works
 
-For frame t, the calibrated transform for each link is `T_camera_root @ FK_root_link(q(t + lag))`. Joint readings are interpolated at one fixed time offset, corrected and clipped to the URDF limits, including mimic joints. Depth-tested silhouettes are compared to the observed mask distance fields. Jaw contours get a weight of 1.12 and shaft and wrist contours get 1.00. A coarse and a fine pass accumulate all frames into a shared optimization problem. The final candidate is selected by the unweighted whole-clip mean IoU. An empty union scores zero.
+```text
+T_camera_link(t) = T_camera_root @ FK_root_link(q(t + lag))
+```
 
-By default, the solver can refine a single set of encoder corrections, bounded shape coefficients and camera intrinsics alongside the extrinsic. Use `--lock-K --lock-action --lock-shape` to optimize only the six pose parameters. Nonzero distortion automatically locks K. Keep the full calibration archive to reproduce the default fit.
+1. **Align the actions.** Interpolate joint readings at one constant time offset, apply shared corrections and respect the URDF joint and mimic limits.
+2. **Match the silhouettes.** Compare depth-tested contours with mask distance fields. Jaw contours have weight 1.12 and shaft and wrist contours have weight 1.00.
+3. **Select one fit for the clip.** Coarse and fine passes pool all frames into a shared optimization. The final candidate maximizes the unweighted mean IoU across frames. An empty union scores zero.
 
-A good silhouette fit alone cannot establish 3D accuracy. The masks used for fitting also supply the reported IoU. Validate on independent motions or a measured reference for your intended application. The renderer models self-occlusion only. A moving camera, unmodeled occluders or unsynchronized streams can invalidate the fit. No clinical validation is claimed.
+To fit **only the six pose parameters**, add `--lock-K --lock-action --lock-shape`. The default fit can also refine one set of encoder corrections, bounded shape coefficients and camera intrinsics. Nonzero distortion automatically locks K.
+
+> **Interpretation.** The reported IoU uses the same masks as the fit. Validate 3D accuracy with independent motions or a measured reference. The single-arm solver models self-occlusion only. Camera motion, external occlusion or poor synchronization can degrade the result. This research software has no clinical validation.
 
 ## Adding a tool
 
@@ -106,8 +157,10 @@ The solver expects the same seven input joints and the five visible links used i
 python -B tests/smoke.py
 ```
 
-This covers all five models on both arms. Each six-frame synthetic test starts from a perturbed pose, checks replay from actions alone, expects IoU above 0.95 and rejects a time-varying transform or incorrect geometry fingerprint. These are self-consistency checks. Real videos, controller logs and fitted examples are excluded.
+This covers all five models on both arms. Each six-frame synthetic test starts from a perturbed pose, checks replay from actions alone, expects IoU above 0.95 and rejects a time-varying transform or incorrect geometry fingerprint. These are self-consistency checks. The source recordings, controller logs and fitted calibration files are excluded.
 
 ## License
 
 Original code is licensed under [Apache-2.0](LICENSE). The bundled dVRK models retain their [MIT license](assets/urdf/dvrk_model_upstream/LICENSE). See [NOTICE](NOTICE).
+
+The GIF includes a short training-pad excerpt from SMARTS / SurgSync-stitch-coldcut, episode `000501`. The software license does not cover the source footage.
